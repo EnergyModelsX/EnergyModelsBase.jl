@@ -20,6 +20,7 @@ variables_ext_data(m, _::Type{<:ExtensionData}, 𝒳::Vector{<:AbstractElement},
 objective(m, 𝒳ᵛᵉᶜ, 𝒫, 𝒯, modeltype::EnergyModel)
 objective_operational
 emissions_operational
+resource_family
 ```
 
 ## [Constraint functions](@id lib-int-fun-con)
@@ -54,6 +55,7 @@ variables_element_ext_data
 ```@docs
 check_data
 check_case_data
+check_resources
 check_model
 check_elements
 check_node
@@ -105,4 +107,5 @@ collect_types
 sort_types
 res_types
 res_types_vec
+operational_structure
 ```
