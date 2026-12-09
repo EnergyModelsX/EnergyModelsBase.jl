@@ -10,6 +10,7 @@
 * Added methods to `check_profile` for `SimpleTimes`, `OperationalScenarios`, and `RepresentativePeriods` as time structure of a `Case`.
 * `Storage` nodes can be used with `SimpleTimes`, `OperationalScenarios`, and `RepresentativePeriods` as time structure of a `Case`.
 * Added a section on operational time structures without strategic periods to the page on utilizing `TimeStruct`.
+* `link_res(l)` and `link_sub(ℒ, n)` compute each result only once while `create_model` builds a model, reducing the time for building a model.
 
 ### Minor updates
 

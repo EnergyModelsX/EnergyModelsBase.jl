@@ -85,11 +85,15 @@
         𝒩 = get_nodes(case)
         l = ℒ[1]
 
-        # Outside `create_model`, there is no cache: the resources are computed anew
+        # Without a cache, each call returns a new vector with the same resources
         @test isnothing(EMB._link_cache())
-        @test EMB.link_res(l) !== EMB.link_res(l)
+        res_1 = EMB.link_res(l)
+        res_2 = EMB.link_res(l)
+        @test res_1 !== res_2
+        @test all(res_1 .=== res_2)
 
-        # While a model is built, the resources and the links of a node are computed once
+        # With a cache (provided by `_with_link_cache`, as in `create_model`), the
+        # resources and the links of a node are computed once
         EMB._with_link_cache() do
             @test EMB.link_res(l) === EMB.link_res(l)
             @test EMB.link_res(l) == EMB._link_res(l)
@@ -98,7 +102,8 @@
         end
         @test isnothing(EMB._link_cache())
 
-        # A later model sees changed nodes: CO2 also flows from the source to the network
+        # Each call of `create_model` uses a new cache: after adding CO2 to the source and
+        # the network, the next model includes CO2 in the link
         m = create_model(case, model; check_any_data = false)
         n_in = length(m[:link_in])
         𝒩[1].output[CO2] = 1

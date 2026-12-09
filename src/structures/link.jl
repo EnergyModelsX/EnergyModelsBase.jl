@@ -55,22 +55,6 @@ end
 _link_sub(ℒ::Vector{<:Link}, n::Node) =
     [filter(x -> x.from == n, ℒ), filter(x -> x.to == n, ℒ)]
 
-# While `create_model` builds a model, the resources of each link (`link_res`, an
-# intersection of the resources of both nodes) and the links of each node (`link_sub`)
-# are computed once and then taken from a cache: they are needed for every operational
-# period.  The cache is local to the task building the model and exists only while
-# `create_model` runs, so a later model sees changed nodes and links.  The cached
-# vectors must not be modified.  (`link_sub` is keyed by the identity of the vector of
-# links: hashing it by content would cost more than filtering it.)
-const _LINK_CACHE = :EnergyModelsBase_link_cache
-struct _LinkCache
-    res::Dict{Link,Any}
-    sub::IdDict{Any,Any}
-end
-_with_link_cache(f) =
-    task_local_storage(f, _LINK_CACHE, _LinkCache(Dict{Link,Any}(), IdDict{Any,Any}()))
-_link_cache() = get(task_local_storage(), _LINK_CACHE, nothing)::Union{Nothing,_LinkCache}
-
 """
     is_unidirectional(l::Link)
 
@@ -180,3 +164,22 @@ The default options returns an empty `ExtensionData` vector.
 """
 link_data(l::Link) = ExtensionData[]
 element_data(l::Link) = link_data(l)
+
+# Cache for `link_res` and `link_sub`, which are called for every operational period but
+# only depend on the nodes and links of the case.
+#
+# Each call of `create_model` provides a new, empty cache through `_with_link_cache`.  The
+# cache is stored in the task-local storage, which requires the key `_LINK_CACHE`.  Without
+# a cache, both functions compute the result in each call.
+#
+# Within one model build, repeated calls return the same vector, which must not be
+# modified.  `link_sub` uses the identity of `ℒ` as key, as hashing it is more expensive
+# than filtering it.
+const _LINK_CACHE = :EnergyModelsBase_link_cache
+struct _LinkCache
+    res::Dict{Link,Any}
+    sub::IdDict{Any,Any}
+end
+_with_link_cache(f) =
+    task_local_storage(f, _LINK_CACHE, _LinkCache(Dict{Link,Any}(), IdDict{Any,Any}()))
+_link_cache() = get(task_local_storage(), _LINK_CACHE, nothing)::Union{Nothing,_LinkCache}
